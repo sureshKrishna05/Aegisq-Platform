@@ -1,82 +1,427 @@
-# AegisQ: Post-Quantum Trusted Digital Governance Framework
-## Official Architectural & Performance Report
+# AegisQ Framework
 
-Welcome to the official technical whitepaper and performance report for **AegisQ**. 
+## Post-Quantum Trust Preservation Framework for Digital Governance
 
-AegisQ was engineered from the ground up to solve the hardest problems in modern governance: preserving trust artifacts through deterministic consensus, cryptographic integrity, immutable storage, and verifiable persistence—all while securing the network against future quantum computing threats.
+> **Deterministic • Post-Quantum Secure • High Performance • Modular • Event-Driven**
+
+![Go](https://img.shields.io/badge/Go-1.24-00ADD8?logo=go)
+![Platform](https://img.shields.io/badge/Platform-Linux-blue)
+![Database](https://img.shields.io/badge/Storage-PebbleDB-orange)
+![Cryptography](https://img.shields.io/badge/Post--Quantum-ML--DSA44-purple)
+![Architecture](https://img.shields.io/badge/Architecture-Modular-success)
+![Status](https://img.shields.io/badge/Status-Active_Development-brightgreen)
 
 ---
 
-## 1. The Core Philosophy
-AegisQ strictly adheres to deterministic execution and zero-allocation performance engineering. Every component operates under the uncompromising rule:
+# Overview
+
+**AegisQ** is a next-generation **Trust Preservation Framework** designed to provide deterministic integrity, cryptographic authenticity, immutable persistence, and verifiable trust for digital governance systems.
+
+Unlike conventional blockchain platforms that primarily focus on decentralized transactions, AegisQ focuses on preserving **Trust Artifacts** throughout their complete lifecycle while remaining resilient against future quantum computing threats.
+
+The framework is engineered around deterministic execution, protocol-driven architecture, post-quantum cryptography, and high-performance storage engineering.
+
+---
+
+# Table of Contents
+
+* Overview
+* Core Philosophy
+* High-Level Architecture
+* Trust Preservation Layer
+* Framework Components
+* Cryptographic Foundation
+* Storage Architecture
+* Storage Optimizations
+* Reliability
+* Performance Engineering
+* Benchmark Summary
+* CPU Profiling
+* Memory Profiling
+* Repository Structure
+* Roadmap
+* Design Principles
+* Vision
+* License
+
+---
+
+# Core Philosophy
+
+Every subsystem inside AegisQ follows one deterministic rule:
+
 > **Field Order = Serialization Order = Hashing Order = Signing Order**
 
-The framework explicitly abstracts storage from consensus, separating the metadata of the blockchain from the raw trust documents it secures.
+This guarantees every participating node computes identical binary representations, hashes, signatures and verification results independent of operating system or hardware architecture.
+
+The framework intentionally separates:
+
+* Trust Preservation
+* Consensus
+* Storage
+* Serialization
+* Event Processing
+
+to maintain strict modularity, deterministic execution and long-term maintainability.
 
 ---
 
-## 2. Cryptographic Foundation (Post-Quantum)
-To future-proof the integrity of governance records, AegisQ utilizes advanced cryptographic primitives:
-* **Digital Signatures:** ML-DSA-44 (Dilithium2) Post-Quantum Cryptography.
-* **Cryptographic Hashing:** Hardware-accelerated (SIMD/SHANI) SHA-3 and Blake3.
-* **Deterministic Serialization:** A proprietary binary exchange format (**AQX**) that guarantees absolute byte-for-byte canonical consistency, bypassing the non-deterministic chaos of JSON/Protobuf.
+# High-Level Architecture
 
-<!-- INSERT HARDWARE_ACCELERATION_IMAGE HERE -->
-> *(Hint: Add a screenshot of the `cpu_top` profiling showing `sha256.blockSHANI` hardware utilization)*
-
----
-
-## 3. Storage Architecture Migration (The LSM-Tree Upgrade)
-Initially prototyped on BoltDB (B+ Tree), AegisQ's transaction velocity demanded a radically scalable engine. The architecture was entirely migrated to **PebbleDB (LSM-Tree)**.
-
-### Transaction Decoupling
-To prevent database bloat and ensure lightning-fast block propagation, we engineered strict namespace separation:
-1. **Blocks (`b_`)**: Contain *only* the 32-byte cryptographic hashes of transactions.
-2. **Transactions (`txd_`)**: Separated into an isolated data bucket.
-3. **Indexes (`tx_`)**: O(1) mathematical lookup pointers binding transactions back to their parent blocks.
-
-### The Zero-Cost Cache
-An in-memory **LRU Cache** wraps the database. Hot blocks are intercepted before disk I/O, resulting in:
-* **0 Bytes Allocated** per cache hit.
-* **~26 Nanosecond** fetch latency.
-
-<!-- INSERT CACHE_BENCHMARK_IMAGE HERE -->
-> *(Hint: Add an image of the BenchmarkCacheHit terminal output showing 0 allocs and ~26ns/op)*
+```text
+                    AegisQ Framework
+                           │
+     ┌─────────────────────┼─────────────────────┐
+     │                     │                     │
+ Consensus             Storage Layer        Event System
+   (QBFT)                 (ABS)               (AES)
+     │                     │                     │
+     └─────────────── AQX Serialization ───────────────┘
+                           │
+                     PebbleDB (LSM)
+                           │
+               ML-DSA-44 + BLAKE3 + SHA-3
+```
 
 ---
 
-## 4. Crash Recovery & Ledger Lifecycle
-A true governance ledger must survive catastrophic hardware failure. AegisQ features native self-healing mechanisms:
-* **Integrity Verification:** On boot, the engine validates the Merkle roots against the disk state. Corrupted headers from power losses are instantly rolled back to the last finalized checkpoint.
-* **Zero-Cost Snapshots:** Instantaneous hard-linked database backups via PebbleDB.
-* **State Pruning:** Automated background garbage collection deletes deeply finalized blocks, preventing indefinite disk explosion.
+# Trust Preservation Layer
+
+The blockchain itself is only one component of AegisQ.
+
+The primary research contribution is the protocol-driven trust lifecycle.
+
+```text
+Raw Digital Asset
+        │
+        ▼
+ AEP ─ Encapsulation Protocol
+        │
+        ▼
+ ASP ─ Storage Protocol
+        │
+        ▼
+ Blockchain Trust Anchor
+        │
+        ▼
+ ARP ─ Retrieval Protocol
+        │
+        ▼
+ AATP ─ Adaptive Trust & Governance
+        │
+        ▼
+ Verified Trust Artifact
+```
+
+These protocols preserve trust independently of the underlying blockchain implementation, storage engine or consensus algorithm.
 
 ---
 
-## 5. The AegisQ Event Bus (AES)
-To maintain pure separation of concerns, AegisQ uses a proprietary **Internal Domain Event Bus**. 
-* **Design:** Synchronous, In-Memory, Thread-Safe, Deterministic.
-* **Purpose:** Components natively broadcast strictly typed events (`BlockPersisted`, `IntegrityCheckPassed`) allowing telemetry and caching layers to react instantly without importing or mutating consensus logic.
+# Framework Components
+
+## AQX — AegisQ Exchange Format
+
+AQX is AegisQ's deterministic binary serialization protocol.
+
+### Features
+
+* Canonical binary encoding
+* Deterministic hashing
+* Zero-copy friendly design
+* Optimized for blockchain objects
+* Lower allocation overhead than JSON serialization
+* Storage and network compatible
 
 ---
 
-## 6. Extreme Performance Engineering
-We pushed the system to the absolute physical limits of the host hardware through rigorous optimization phases.
+## ABS — AegisQ Blockchain Storage Specification
 
-### Buffer Recycling (Zero-Allocation Paradigm)
-Profiling revealed the Go Garbage Collector was choking on byte-slice allocations during transaction serialization. We engineered an `Encoder Pool` that recycles a single memory buffer for thousands of transactions.
-* **Result:** Eradicated **4.3 Megabytes** of heap pressure per block.
-* **Result:** Slashed memory consumption by **33.31%**.
+ABS defines the blockchain storage architecture.
 
-### Multi-Core Parallel Verification
-Dilithium signatures are mathematically heavy. Verifying them sequentially bottlenecked the CPU. We implemented an `errgroup` parallel processor that distributes signature verification across all available CPU cores.
-* **Result:** A full block of **5,000 Post-Quantum signatures** is completely verified in under **22 milliseconds**.
+### Current Features
 
-<!-- INSERT PARALLEL_VERIFICATION_GRAPH HERE -->
-> *(Hint: Add an image of the `BenchmarkParallelVerification` results or a core-utilization graph)*
+* PebbleDB (LSM Tree)
+* Prefix-based keyspace
+* Atomic batch commits
+* Snapshot support
+* State pruning
+* Validator registry
+* Finality store
+* Crash recovery
+* Storage abstraction layer
 
-### CPU Saturation
-Native C-binding profiles prove that AegisQ is fully unblocking the hardware. The Go routines have virtually 0% overhead, transferring 100% of the CPU workload directly into the native Dilithium `liboqs` cryptographic C-libraries. The software runs at the absolute theoretical limit of the host hardware.
+---
 
-<!-- INSERT CPU_PROFILE_CGOCALL_IMAGE HERE -->
-> *(Hint: Add a screenshot of the pprof output where `runtime.cgocall` dominates, proving the framework itself has zero overhead!)*
+## AES — AegisQ Event Specification
+
+AES provides deterministic internal communication.
+
+### Properties
+
+* Synchronous
+* In-memory
+* Thread-safe
+* Deterministic ordering
+* Domain Event Model
+* Zero external dependencies
+
+### Event Flow
+
+```text
+Consensus
+      │
+Publish(BlockCommitted)
+      │
+      ▼
+ Internal Event Bus
+      │
+      ├── Storage
+      ├── Explorer
+      ├── Metrics
+      ├── Audit
+      └── Snapshot Manager
+```
+
+---
+
+# Cryptographic Foundation
+
+AegisQ is designed for post-quantum security.
+
+| Component          | Implementation        |
+| ------------------ | --------------------- |
+| Digital Signatures | ML-DSA-44 (Dilithium) |
+| Hash Functions     | SHA-3, BLAKE3         |
+| Serialization      | AQX                   |
+| Consensus          | QBFT                  |
+| Native Library     | liboqs                |
+
+The framework integrates the **liboqs** implementation of ML-DSA using optimized CGO bindings while minimizing allocation overhead through memory pooling.
+
+---
+
+# Storage Architecture
+
+AegisQ migrated from **BoltDB (B+ Tree)** to **PebbleDB (LSM Tree)** to improve scalability under sustained write workloads.
+
+### Database Layout
+
+```text
+Metadata
+│
+├── m_      Metadata
+├── b_      Blocks
+├── txd_    Transactions
+├── tx_     Transaction Index
+├── h_      Block Hash Index
+├── v_      Validators
+├── vote_   Consensus Votes
+├── f_      Finality Certificates
+└── state_  Runtime State
+```
+
+---
+
+# Storage Optimizations
+
+## Transaction Decoupling
+
+Blocks only store transaction hashes.
+
+Actual transaction payloads are maintained independently.
+
+### Benefits
+
+* Faster synchronization
+* Reduced block size
+* Efficient indexing
+* Lower storage duplication
+
+---
+
+## LRU Cache
+
+Frequently accessed blocks remain entirely in memory.
+
+### Performance
+
+* ~27–37 ns lookup latency
+* 0 B/op
+* 0 allocs/op
+
+---
+
+# Reliability
+
+AegisQ provides built-in lifecycle management.
+
+### Features
+
+* Integrity verification
+* Crash recovery
+* Atomic batch commits
+* Hard-linked snapshots
+* State pruning
+* Database compaction
+* Archive node support
+
+---
+
+# Performance Engineering
+
+AegisQ underwent several optimization phases driven by continuous benchmarking and Go's **pprof** profiler.
+
+Major optimizations include:
+
+* AQX Encoder Pool
+* Memory Buffer Reuse
+* PebbleDB Batch Tuning
+* Transaction Separation
+* Parallel Signature Verification
+* Execution Telemetry
+* Storage Engine Optimization
+
+---
+
+# Benchmark Summary
+
+Benchmarks were executed on:
+
+| Property         | Value                          |
+| ---------------- | ------------------------------ |
+| Operating System | Fedora Linux                   |
+| CPU              | Intel Core i5-11260H @ 2.60GHz |
+| Architecture     | amd64                          |
+| Language         | Go                             |
+
+### Performance Results
+
+| Benchmark                        | Result                         |
+| -------------------------------- | ------------------------------ |
+| Storage Throughput               | ~11.9 ms / benchmark iteration |
+| Storage Memory                   | ~8.7 MB/op                     |
+| Storage Allocations              | ~6,100 allocs/op               |
+| Cache Hit                        | ~27–37 ns/op                   |
+| End-to-End Transaction Lifecycle | ~67 μs/op                      |
+| Parallel Verification            | ~20 ms / 5,000 signatures      |
+
+> These benchmarks characterize framework performance under synthetic workloads designed to stress the storage engine, cryptographic layer and cache subsystem.
+
+<p align="center">
+<img src="Images/benchmarks.png" alt="Benchmark Results" width="900">
+</p>
+
+---
+
+# CPU Profiling
+
+CPU profiling was performed using Go's built-in **pprof** profiler.
+
+Profiling indicates that the majority of execution time occurs inside the native **liboqs** implementation of ML-DSA rather than the framework orchestration itself.
+
+This demonstrates that the remaining computational cost is primarily attributable to post-quantum cryptographic operations.
+
+### Key Observations
+
+* Native ML-DSA (Dilithium) dominates execution time.
+* SHA hardware instructions (SHANI) are utilized during hashing on supported Intel processors.
+* Framework overhead is comparatively small relative to cryptographic execution.
+* Storage orchestration is no longer the dominant bottleneck.
+
+<p align="center">
+<img src="Images/CPU.png" alt="CPU Profile" width="900">
+</p>
+
+---
+
+# Memory Profiling
+
+Memory profiling was conducted using Go's **pprof** allocation profiler.
+
+The largest allocation source originates from PebbleDB's internal batch growth, which is expected behavior for an LSM-tree storage engine performing large atomic writes.
+
+Following AQX encoder pooling and storage tuning, serialization allocations were significantly reduced.
+
+### Key Observations
+
+* PebbleDB batch growth dominates allocation space.
+* AQX serialization is no longer a primary allocation hotspot.
+* Encoder pooling significantly reduced temporary allocations.
+* Garbage collection pressure remains very low under sustained workloads.
+
+<p align="center">
+<img src="Images/MEM.png" alt="Memory Profile" width="900">
+</p>
+
+---
+
+# Repository Structure
+
+```text
+core/
+├── aqx/
+├── block/
+├── blockchain/
+├── consensus/
+├── crypto/
+├── event/
+├── identity/
+├── ledger/
+├── simulation/
+├── storage/
+└── transaction/
+```
+
+---
+
+# Roadmap
+
+## Completed Infrastructure
+
+* ✅ AQX — AegisQ Exchange Format
+* ✅ ABS — Blockchain Storage Specification
+* ✅ AES — Internal Event Specification
+* ✅ PebbleDB Storage Engine
+* ✅ QBFT Consensus
+* ✅ ML-DSA Integration
+* ✅ Performance Engineering
+* ✅ Benchmarking & Profiling
+
+## Research Protocols (In Progress)
+
+* 🚧 AEP — AegisQ Encapsulation Protocol
+* 🚧 ASP — AegisQ Storage Protocol
+* 🚧 ARP — AegisQ Retrieval Protocol
+* 🚧 AATP — Adaptive Trust & Governance Protocol
+
+These four protocols represent the primary research contribution of the AegisQ framework and define the complete lifecycle of trusted digital artifacts.
+
+---
+
+# Design Principles
+
+* Deterministic execution
+* Canonical serialization
+* Modular architecture
+* Event-driven communication
+* Storage abstraction
+* Post-quantum readiness
+* Performance-first engineering
+* Minimal runtime allocations
+* Extensible protocol design
+
+---
+
+# Vision
+
+AegisQ aims to provide a deterministic, post-quantum trust preservation framework for future digital governance systems by combining modular protocol design, immutable storage and verifiable cryptographic integrity.
+
+The current repository represents the infrastructure layer of the framework, while the upcoming AEP, ASP, ARP and AATP protocols will complete the end-to-end trust preservation lifecycle.
+
+---
+
+# License
+
+This repository is released for research and educational purposes.
+
+**© QRYPTEX**
