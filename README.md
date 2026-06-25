@@ -424,4 +424,4 @@ The current repository represents the infrastructure layer of the framework, whi
 
 This repository is released for research and educational purposes.
 
-**© QRYPTEX**
+**© AegisQ Framework Project — Powered by **[**QRYPTEX**](https://qryptex.in)
